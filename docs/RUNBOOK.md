@@ -39,7 +39,9 @@ until HTTPS and the live domain are verified.
    variables to the Render service origin (for example,
    `https://buyza-api.onrender.com`), with no path or trailing slash. The
    `client/api/[...path].js` function forwards `/api/*` requests through the
-   Vercel origin so auth cookies remain same-origin.
+   Vercel origin so auth cookies remain same-origin. Set the Vercel project
+   root directory to `client`; the SPA fallback must exclude `/api/*` so it
+   does not serve `index.html` for backend requests.
 3. Configure the Render health probe to `GET /health`; it returns success only
    after a MongoDB ping succeeds and does not expose database details.
 4. Deploy the client with `npm ci` and `npm run build`. Keep Vercel's SPA

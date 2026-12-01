@@ -3,7 +3,7 @@
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "https://buyza-api.onrender.com/sitemap.xml" },
     { "source": "/robots.txt", "destination": "https://buyza-api.onrender.com/robots.txt" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/:path((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
