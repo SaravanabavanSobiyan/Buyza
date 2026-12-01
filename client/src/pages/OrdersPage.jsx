@@ -347,6 +347,8 @@ export default function OrdersPage() {
                           <img
                             src={order.preview[0].image}
                             alt={order.preview[0].name}
+                            width={96}
+                            height={96}
                             loading="lazy"
                             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                           />

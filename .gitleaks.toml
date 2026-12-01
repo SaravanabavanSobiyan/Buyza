@@ -1,0 +1,14 @@
+title = "Buyza secret scanning"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Examples and test fixtures use fake values only"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.env\.[a-z]+\.example$''',
+  '''(^|/)tests?/''',
+  '''(^|/)scripts/.*\.test\.js$''',
+  '''package-lock\.json$''',
+]

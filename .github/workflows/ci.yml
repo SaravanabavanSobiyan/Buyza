@@ -68,6 +68,7 @@ jobs:
         env:
           VITE_SITE_URL: https://shop.test
           VITE_ALLOW_INDEXING: "false"
+          PERF_BUDGET: error
 
   ci-ok:
     name: CI passed

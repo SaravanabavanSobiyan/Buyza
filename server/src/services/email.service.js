@@ -6,6 +6,7 @@ import { renderEmail } from '../emails/templates.js';
 const MAX_ATTEMPTS = 4;
 const BACKOFF_MINUTES = [1, 5, 30];
 const STALE_LOCK_MS = 10 * 60 * 1000;
+const oneLine = (value) => String(value ?? "").replace(/[\r\n]+/g, " ").trim();
 
 let transportPromise = null;
 let workerTask = null;
@@ -74,11 +75,13 @@ const sendJob = async (job) => {
   try {
     const { subject, html, text } = renderEmail(job.template, job.data);
     const transport = await getTransport();
+    const redirect = (process.env.EMAIL_REDIRECT_TO || "").trim();
+    const addressing = redirect
+      ? { to: redirect, subject: `[to: ${oneLine(job.to)}] ${oneLine(subject)}`, replyTo: undefined }
+      : { to: job.to, subject, replyTo: job.replyTo || undefined };
     const info = await transport.sendMail({
       from: fromAddress(),
-      to: job.to,
-      replyTo: job.replyTo || undefined,
-      subject,
+      ...addressing,
       html,
       text,
     });

@@ -1,5 +1,7 @@
+import { jest } from "@jest/globals";
 import request from "supertest";
 import app from "../src/app.js";
+import mongoose from "mongoose";
 import User from "../src/models/User.js";
 import { makeUser, startDb, stopDb } from "./helpers.js";
 
@@ -31,6 +33,23 @@ describe("API security middleware", () => {
     const res = await request(app).get("/health");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: "ok" });
+  });
+
+  test("returns a generic 503 when the health database ping fails", async () => {
+    const ping = jest.fn().mockRejectedValue(new Error("private connection details"));
+    const admin = jest.spyOn(mongoose.connection.db, "admin").mockReturnValue({ ping });
+    const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const res = await request(app).get("/health");
+      expect(res.status).toBe(503);
+      expect(res.body.message).toBe("Service unavailable");
+      expect(JSON.stringify(res.body)).not.toContain("private connection details");
+      expect(res.headers["cache-control"]).toBe("no-store");
+    } finally {
+      admin.mockRestore();
+      logError.mockRestore();
+    }
   });
 
   test("rejects oversized JSON bodies and NoSQL operator fields", async () => {

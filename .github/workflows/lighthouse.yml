@@ -1,0 +1,47 @@
+name: Lighthouse
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to test, e.g. https://staging.yourshop.lk (no path)"
+        required: true
+      product_path:
+        description: "Optional product path, e.g. /products/blue-hoodie"
+        required: false
+        default: ""
+      expect_indexable:
+        description: "Set true only for the production site"
+        required: false
+        default: "false"
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: Lighthouse (mobile)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Run Lighthouse
+        working-directory: client
+        env:
+          LH_BASE_URL: ${{ inputs.base_url || vars.LIGHTHOUSE_URL }}
+          LH_PRODUCT_PATH: ${{ inputs.product_path || vars.LIGHTHOUSE_PRODUCT_PATH }}
+          LH_EXPECT_INDEXABLE: ${{ inputs.expect_indexable || vars.LIGHTHOUSE_INDEXABLE || 'false' }}
+        run: npx --yes @lhci/cli@0.14.x autorun --config=./lighthouserc.cjs
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: client/lhci-reports
+          if-no-files-found: ignore
+          retention-days: 30

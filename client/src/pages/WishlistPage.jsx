@@ -137,7 +137,7 @@ export default function WishlistPage() {
               <article key={item.productId} className="flex gap-4 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
                 <Link to={`/products/${item.slug}`} className="h-28 w-28 shrink-0 overflow-hidden rounded-lg bg-gray-100">
                   {item.image ? (
-                    <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover" />
+                    <img src={item.image} alt={item.name} width={112} height={112} loading="lazy" className="h-full w-full object-cover" />
                   ) : (
                     <span className="flex h-full items-center justify-center text-xs text-gray-400">No image</span>
                   )}

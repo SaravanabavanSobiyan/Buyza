@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,13 +13,16 @@ import AddToCartButton from "../components/cart/AddToCartButton";
 import BuyNowButton from "../components/cart/BuyNowButton";
 import WishlistButton from "../components/wishlist/WishlistButton";
 import Alert from "../components/Alert";
-import ProductReviews from "../components/reviews/ProductReviews";
+import LazyOnVisible from "../components/common/LazyOnVisible";
+import { lazyWithRetry as lazy } from "../utils/lazyWithRetry";
 import StarRating from "../components/reviews/StarRating";
 import NotFound from "../components/common/NotFound";
 import { PageSkeleton } from "../components/common/Skeleton";
 import StickyProductActions from "../components/StickyProductActions";
 import Seo from "../components/seo/Seo";
 import { breadcrumbSchema, productSchema } from "../seo/schema";
+
+const ProductReviews = lazy(() => import("../components/reviews/ProductReviews"));
 
 const STOCK_BADGE = {
   in: "bg-green-50 text-green-700",
@@ -223,7 +226,11 @@ function ProductView({ product, onReviewsChanged }) {
         </div>
       </div>
 
-      <ProductReviews productId={String(product.id)} onChanged={onReviewsChanged} />
+      <LazyOnVisible revealOnHash="reviews" minHeight={480}>
+        <Suspense fallback={<div className="min-h-24 py-10" aria-label="Loading reviews" />}>
+          <ProductReviews productId={String(product.id)} onChanged={onReviewsChanged} />
+        </Suspense>
+      </LazyOnVisible>
       <StickyProductActions
         targetRef={actionsRef}
         price={amount}

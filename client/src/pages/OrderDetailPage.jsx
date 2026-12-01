@@ -163,6 +163,9 @@ export default function OrderDetailPage() {
                   <img
                     src={item.image || "https://placehold.co/64x64?text=No+Image"}
                     alt={item.name}
+                    width={64}
+                    height={64}
+                    loading="lazy"
                     className="h-16 w-16 rounded object-cover"
                   />
                   <div className="flex-1">

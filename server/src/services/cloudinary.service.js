@@ -53,14 +53,14 @@ export const uploadImage = (buffer, folder, mimetype) => {
 export const uploadProductImage = (buffer, mimetype) => {
   if (!configured && !env.isProd) return uploadImageLocally(buffer, mimetype);
   return upload(buffer, "ecommerce/products", [
-    { width: 1200, height: 1200, crop: "limit", quality: "auto", fetch_format: "auto" },
+    { width: 2000, height: 2000, crop: "limit", quality: "auto", fetch_format: "auto" },
   ]);
 };
 
 export const uploadReviewImage = (buffer, mimetype) => {
   if (!configured && !env.isProd) return uploadImageLocally(buffer, mimetype);
   return upload(buffer, "ecommerce/reviews", [
-    { width: 1200, height: 1200, crop: "limit", quality: "auto", fetch_format: "auto" },
+    { width: 1600, height: 1600, crop: "limit", quality: "auto", fetch_format: "auto" },
   ]);
 };
 

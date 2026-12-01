@@ -13,8 +13,10 @@ Set-Location .\server
 Copy-Item .env.example .env
 ```
 
-Edit `server/.env` with a local replica-set `MONGO_URI` and two different
-random JWT secrets, each at least 32 characters. Keep this file untracked.
+Edit `server/.env` with a local replica-set `MONGO_URI`. Local JWT secrets can
+be left blank; the API generates different random secrets on each run. If you
+set them yourself, use distinct random values of at least 32 characters. Keep
+the `.env` file untracked.
 Then run:
 
 ```powershell
@@ -23,8 +25,11 @@ npm run seed
 npm run dev
 ```
 
-The seed command requires `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at
-least 12 characters. It has no default admin credentials.
+The seed command only loads catalog and shipping data in development; it never
+creates or modifies users. To create the initial admin, run
+`npm run create-admin -- --email owner@example.com --name "Shop Owner"` in a
+real terminal and enter a unique password at the hidden prompt. Do not pass a
+password as a command-line argument or store one in `.env`.
 
 ## Client
 

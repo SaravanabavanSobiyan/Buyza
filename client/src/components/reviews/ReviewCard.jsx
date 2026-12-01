@@ -14,7 +14,7 @@ function Lightbox({ src, onClose }) {
       <button onClick={onClose} aria-label="Close photo" className="absolute right-4 top-4 text-4xl leading-none text-white">
         &times;
       </button>
-      <img src={src} alt="Review photo" className="max-h-full max-w-full rounded" onClick={(e) => e.stopPropagation()} />
+      <img src={src} alt="Review photo" width={800} height={800} className="max-h-full max-w-full rounded object-contain" onClick={(e) => e.stopPropagation()} />
     </div>
   );
 }
@@ -36,7 +36,7 @@ export default function ReviewCard({ review, actions = null }) {
         <div className="mt-3 flex gap-2">
           {review.photos.map((p) => (
             <button key={p.url} type="button" onClick={() => setPhoto(p.url)} aria-label="View photo">
-              <img src={p.url} alt="Review" className="h-16 w-16 rounded object-cover" loading="lazy" />
+              <img src={p.url} alt="Review" width={64} height={64} className="h-16 w-16 rounded object-cover" loading="lazy" />
             </button>
           ))}
         </div>

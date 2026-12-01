@@ -131,7 +131,7 @@ export default function ProductListing({ categorySlug }) {
           {products.length > 0 && (
             <div className={`${gridClass} ${isFetching ? "opacity-60" : ""}`}>
               {products.map((product, index) => (
-                <ProductCard key={product.id} product={product} priority={index < 2} />
+                <ProductCard key={product.id} product={product} priority={index === 0} />
               ))}
             </div>
           )}

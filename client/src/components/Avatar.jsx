@@ -8,7 +8,7 @@ export default function Avatar({ user, size = 40, src }) {
     .toUpperCase();
 
   return url ? (
-    <img src={url} alt={user?.name || "Avatar"} style={{ width: size, height: size }} className="rounded-full object-cover" />
+    <img src={url} alt={user?.name || "Avatar"} width={size} height={size} loading="lazy" style={{ width: size, height: size }} className="rounded-full object-cover" />
   ) : (
     <div
       style={{ width: size, height: size, fontSize: size * 0.38 }}

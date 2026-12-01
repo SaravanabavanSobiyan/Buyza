@@ -1,0 +1,92 @@
+name: Encrypted database backup
+
+on:
+  schedule:
+    - cron: "15 20 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: buyza-production-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, encrypt, and upload production database
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    environment: production
+    defaults:
+      run:
+        working-directory: server
+    env:
+      BACKUP_MONGO_URI: ${{ secrets.BACKUP_MONGO_URI }}
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      AWS_BACKUP_BUCKET: ${{ vars.AWS_BACKUP_BUCKET }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROLE_TO_ASSUME: ${{ vars.AWS_ROLE_TO_ASSUME }}
+      BACKUP_S3_PREFIX: ${{ vars.BACKUP_S3_PREFIX }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Validate backup configuration
+        run: |
+          if [ -z "$BACKUP_MONGO_URI" ] || [ -z "$BACKUP_AGE_RECIPIENT" ]; then
+            echo "Configure BACKUP_MONGO_URI and BACKUP_AGE_RECIPIENT in the GitHub production environment."
+            exit 1
+          fi
+          if [ -z "$AWS_BACKUP_BUCKET" ] || [ -z "$AWS_REGION" ] || [ -z "$AWS_ROLE_TO_ASSUME" ]; then
+            echo "Configure AWS_BACKUP_BUCKET, AWS_REGION, and AWS_ROLE_TO_ASSUME in the GitHub production environment."
+            exit 1
+          fi
+      - name: Install MongoDB Database Tools and age
+        env:
+          MONGO_TOOLS_VERSION: 100.20.1
+        run: |
+          curl --fail --silent --show-error --location \
+            "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-${MONGO_TOOLS_VERSION}.tgz" \
+            --output /tmp/mongodb-database-tools.tgz
+          mkdir --parents /tmp/mongodb-database-tools
+          tar --extract --gzip --file /tmp/mongodb-database-tools.tgz --directory /tmp/mongodb-database-tools
+          sudo apt-get update
+          sudo apt-get install --yes age
+          sudo install --mode 0755 /tmp/mongodb-database-tools/mongodb-database-tools-ubuntu2204-x86_64-${MONGO_TOOLS_VERSION}/bin/mongodump /usr/local/bin/mongodump
+          mongodump --version
+          age --version
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Create encrypted archive
+        id: archive
+        env:
+          BACKUP_ARCHIVE_PATH: ${{ runner.temp }}/buyza-${{ github.run_id }}-${{ github.run_attempt }}.archive.age
+        run: |
+          node scripts/create-backup.js
+          echo "path=$BACKUP_ARCHIVE_PATH" >> "$GITHUB_OUTPUT"
+      - name: Upload archive to S3
+        env:
+          BACKUP_ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
+        run: |
+          prefix="${BACKUP_S3_PREFIX:-buyza}"
+          prefix="${prefix#/}"
+          prefix="${prefix%/}"
+          prefix="${prefix:-buyza}"
+          object_key="$prefix/$(basename "$BACKUP_ARCHIVE_PATH")"
+          aws s3 cp "$BACKUP_ARCHIVE_PATH" "s3://$AWS_BACKUP_BUCKET/$object_key" \
+            --sse AES256 --only-show-errors
+          echo "Uploaded encrypted backup to s3://$AWS_BACKUP_BUCKET/$object_key"
+      - name: Remove local archive
+        if: always()
+        env:
+          BACKUP_ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
+        run: |
+          if [ -n "$BACKUP_ARCHIVE_PATH" ]; then
+            rm -f -- "$BACKUP_ARCHIVE_PATH"
+          fi

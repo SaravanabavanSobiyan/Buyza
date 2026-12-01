@@ -44,6 +44,9 @@ export default function OrderSuccessPage() {
               <img
                 src={item.image || "https://placehold.co/56x56?text=No+Image"}
                 alt={item.name}
+                width={56}
+                height={56}
+                loading="lazy"
                 className="h-14 w-14 rounded object-cover"
               />
               <div className="flex-1">

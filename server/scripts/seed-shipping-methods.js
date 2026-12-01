@@ -1,18 +1,29 @@
-import mongoose from "mongoose";
-import { connectDB } from "../src/config/db.js";
-import { seedShippingMethods } from "./shipping-methods.js";
+import dotenv from "dotenv";
 
-async function seed() {
-  await connectDB();
-  await seedShippingMethods();
-  console.log("Shipping methods seeded: Standard and Express.");
+if (process.env.NODE_ENV === "production") throw new Error("Seed scripts must never run in production.");
+if (process.env.APP_ENV === "staging" || process.env.APP_ENV === "production") {
+  throw new Error("Seed scripts must only run in development.");
 }
 
-seed()
-  .catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await mongoose.disconnect();
-  });
+dotenv.config();
+if (process.env.NODE_ENV === "production") throw new Error("Seed scripts must never run in production.");
+if (process.env.APP_ENV === "staging" || process.env.APP_ENV === "production") {
+  throw new Error("Seed scripts must only run in development.");
+}
+
+const seed = async () => {
+  const [{ default: mongoose }, { connectDB }, { seedShippingMethods }] = await Promise.all([
+    import("mongoose"),
+    import("../src/config/db.js"),
+    import("./shipping-methods.js"),
+  ]);
+  await connectDB();
+  await seedShippingMethods();
+  await mongoose.disconnect();
+  console.log("Shipping methods seeded: Standard and Express.");
+};
+
+seed().catch((error) => {
+  console.error("Shipping method seed failed:", error.message);
+  process.exitCode = 1;
+});

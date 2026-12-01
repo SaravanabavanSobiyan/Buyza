@@ -57,4 +57,8 @@ export const loadWithRetry = async (importer, options) => {
   }
 };
 
-export const lazyWithRetry = (importer) => lazy(() => loadWithRetry(importer));
+export const lazyWithRetry = (importer) => {
+  const Component = lazy(() => loadWithRetry(importer));
+  Component.preload = () => Promise.resolve().then(importer).catch(() => {});
+  return Component;
+};

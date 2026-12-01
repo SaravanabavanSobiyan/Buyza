@@ -58,6 +58,17 @@ describe("loadWithRetry", () => {
     ).resolves.toBe(mod);
   });
 
+  describe("preloading a lazy page", () => {
+    test("starts the import early and contains preload failures", async () => {
+      const { lazyWithRetry } = await import("./lazyWithRetry");
+      const importer = vi.fn().mockRejectedValue(new Error("chunk unavailable"));
+      const Page = lazyWithRetry(importer);
+      await expect(Page.preload()).resolves.toBeUndefined();
+      expect(importer).toHaveBeenCalledOnce();
+      expect(Page.$$typeof).toBeDefined();
+    });
+  });
+
   test("reloads stale chunks once and never settles", async () => {
     const reload = vi.fn();
     const result = loadWithRetry(stale, {

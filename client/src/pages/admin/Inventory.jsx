@@ -139,7 +139,7 @@ export default function Inventory() {
                     <td className="py-2 pr-3">
                       <div className="flex items-center gap-3">
                         {row.image ? (
-                          <img src={row.image} alt="" className="h-10 w-10 rounded object-cover" />
+                          <img src={row.image} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 rounded object-cover" />
                         ) : (
                           <div className="h-10 w-10 rounded bg-gray-100" />
                         )}

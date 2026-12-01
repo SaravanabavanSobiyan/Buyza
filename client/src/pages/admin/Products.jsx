@@ -155,7 +155,7 @@ export default function Products() {
                     <td className="py-2 pr-3">
                       <div className="flex items-center gap-3">
                         {p.images?.[0] ? (
-                          <img src={p.images[0].url} alt="" className="h-10 w-10 rounded object-cover" />
+                          <img src={p.images[0].url} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 rounded object-cover" />
                         ) : (
                           <div className="h-10 w-10 rounded bg-gray-100" />
                         )}

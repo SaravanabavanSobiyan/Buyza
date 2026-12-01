@@ -6,8 +6,8 @@ or chat. Development, staging, and production must use separate credentials.
 
 | Variable                                      | Secret? | Rotate when                                       | Effect and steps                                                                                                                                                  |
 | --------------------------------------------- | ------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_ACCESS_SECRET`                           | Yes     | Exposure or planned security rotation             | Replace with a new random value of at least 32 characters and redeploy. Existing access tokens stop working immediately.                                          |
-| `JWT_REFRESH_SECRET`                          | Yes     | Exposure or planned security rotation             | Replace independently and redeploy. Existing refresh sessions become invalid; customers must sign in again.                                                       |
+| `JWT_ACCESS_SECRET`                           | Yes     | Exposure or planned security rotation             | Set `JWT_ACCESS_SECRET_PREVIOUS` to the old key while deploying a new current key; remove the previous key after token expiry.                                   |
+| `JWT_REFRESH_SECRET`                          | Yes     | Exposure or planned security rotation             | Use `JWT_REFRESH_SECRET_PREVIOUS` for the overlap; remove it after the longest refresh-token lifetime.                                                            |
 | `MONGO_URI` credentials                       | Yes     | Exposure, staff change, or database policy change | Create a least-privilege database user for the shop database, update the hosting secret, deploy, verify health and read/write behavior, then revoke the old user. |
 | `SMTP_PASS`                                   | Yes     | Provider rotation or suspected abuse              | Create a replacement SMTP/API credential, update the secret manager, send test messages, then revoke the old credential.                                          |
 | `CLOUDINARY_API_SECRET`                       | Yes     | Exposure or provider rotation                     | Generate a replacement, update the server secret, verify uploads and deletes, then revoke the old key.                                                            |
@@ -30,6 +30,9 @@ Rotate immediately after suspected exposure. For planned rotation, set an
 interval with the provider and business owner; do not rotate a production key
 without coordinating the required redeploy. Database users should have only
 read/write access to the shop database, not cluster-administration privileges.
+
+For detailed key-rotation steps, environment separation, and provider guidance,
+see [SECRETS.md](SECRETS.md) and [ENVIRONMENTS.md](ENVIRONMENTS.md).
 
 ## Repository history
 

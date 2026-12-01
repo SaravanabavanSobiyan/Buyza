@@ -110,7 +110,7 @@ export default function Cart() {
               <li key={item._id} className={`flex gap-4 py-5 ${!item.isAvailable ? "bg-red-50/60" : ""}`}>
                 {item.product.image ? (
                   <Link to={`/products/${item.product.slug}`} className="shrink-0">
-                    <img src={item.product.image} alt={item.product.name} className="h-24 w-24 rounded-lg bg-gray-100 object-cover" />
+                    <img src={item.product.image} alt={item.product.name} width={96} height={96} loading="lazy" className="h-24 w-24 rounded-lg bg-gray-100 object-cover" />
                   </Link>
                 ) : (
                   <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env(\..+)?$' | grep -vE '\.example$' || true)
+if [ -n "$bad" ]; then
+  echo "Blocked: real environment files may contain secrets:"
+  echo "$bad"
+  exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
+  else
+    gitleaks protect --staged --redact --no-banner --config .gitleaks.toml
+  fi
+else
+  echo "Note: gitleaks is not installed; staged changes were not scanned."
+  echo "Install gitleaks to enable local secret scanning."
+fi

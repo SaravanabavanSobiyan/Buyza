@@ -72,6 +72,9 @@ export default function OrderSummary({ quote, cart, buyNowItem, loading = false 
             <img
               src={imageUrl(item.product?.image) || buyNowImage || IMAGE_FALLBACK}
               alt={item.product?.name || "Unavailable product"}
+              width={64}
+              height={64}
+              loading="lazy"
               onError={(event) => {
                 if (event.currentTarget.src !== IMAGE_FALLBACK) {
                   event.currentTarget.src = IMAGE_FALLBACK;

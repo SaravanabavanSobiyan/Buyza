@@ -1,17 +1,26 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
+import { ProductDetail } from "../routes/lazyPages";
 import { formatMoney } from "../utils/money";
 import StarRating from "./reviews/StarRating";
 import WishlistButton from "./wishlist/WishlistButton";
 import ResponsiveImage from "./common/ResponsiveImage";
 
-export default function ProductCard({ product, priority = false }) {
+function ProductCard({ product, priority = false }) {
   const out = product.stockStatus === "out";
   const onSale = product.salePrice != null && product.salePrice < product.price;
+  const warmProductPage = () => ProductDetail.preload();
 
   return (
     <article className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:shadow-md">
       <div className="relative aspect-square bg-gray-100">
-        <Link to={`/products/${product.slug}`} className="block h-full w-full">
+        <Link
+          to={`/products/${product.slug}`}
+          onPointerEnter={warmProductPage}
+          onFocus={warmProductPage}
+          onTouchStart={warmProductPage}
+          className="block h-full w-full"
+        >
           {product.image ? (
             <ResponsiveImage
               src={product.image}
@@ -33,7 +42,13 @@ export default function ProductCard({ product, priority = false }) {
         </Link>
         <WishlistButton productId={String(product.id)} className="absolute right-2 top-2 z-10" />
       </div>
-      <Link to={`/products/${product.slug}`} className="block p-3">
+      <Link
+        to={`/products/${product.slug}`}
+        onPointerEnter={warmProductPage}
+        onFocus={warmProductPage}
+        onTouchStart={warmProductPage}
+        className="block p-3"
+      >
         {product.category && <p className="text-xs text-gray-500">{product.category.name}</p>}
         <h3 className="mt-0.5 line-clamp-2 text-sm font-medium group-hover:underline">{product.name}</h3>
         {product.ratingCount > 0 && (
@@ -47,3 +62,5 @@ export default function ProductCard({ product, priority = false }) {
     </article>
   );
 }
+
+export default memo(ProductCard);

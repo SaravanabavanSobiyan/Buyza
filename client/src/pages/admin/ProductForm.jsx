@@ -8,7 +8,7 @@ import { toMinor, fromMinor, isMoney } from "../../utils/money";
 import FormField, { inputClass } from "../../components/FormField";
 import Button from "../../components/Button";
 import Alert from "../../components/Alert";
-import { resizeImageToLimit } from "../../utils/resizeImage";
+import { ImageError, prepareImageForUpload } from "../../utils/imageResize";
 
 const MAX_IMAGES = 8;
 const MAX_SIZE = 3 * 1024 * 1024;
@@ -90,21 +90,20 @@ function ProductEditor({ product }) {
     if (!files.length) return;
     if (images.length + files.length > MAX_IMAGES) return setImageError(`You can add up to ${MAX_IMAGES} images`);
     if (files.some((f) => !TYPES.includes(f.type))) {
-      return setImageError("Images must be JPG, PNG or WebP");
+      return setImageError("Images must be JPG, PNG or WebP. iPhone HEIC photos must be converted first.");
     }
     setUploading(true);
     try {
-      const resizedFiles = await Promise.all(files.map((file) => resizeImageToLimit(file)));
-      if (resizedFiles.some((file) => file.size > MAX_SIZE)) {
-        setImageError("Images must be up to 2000 px and 3 MB each");
-        return;
+      const resizedFiles = [];
+      for (const file of files) {
+        const { file: ready } = await prepareImageForUpload(file);
+        if (ready.size > MAX_SIZE) throw new Error("Images must be up to 2000 px and 3 MB each");
+        resizedFiles.push(ready);
       }
       const uploaded = await uploadProductImages(resizedFiles);
       setImages((imgs) => [...imgs, ...uploaded]);
     } catch (err) {
-      setImageError(
-        err?.isAxiosError ? getErrorMessage(err) : err?.message || "Image processing failed"
-      );
+      setImageError(err?.isAxiosError ? getErrorMessage(err) : err instanceof ImageError ? err.message : err?.message || "Image processing failed");
     } finally {
       setUploading(false);
     }
@@ -262,7 +261,7 @@ function ProductEditor({ product }) {
           {images.map((img, i) => (
             <div key={img.publicId} className="w-28 text-xs">
               <div className="relative">
-                <img src={img.url} alt="" className="h-28 w-28 rounded-lg border border-gray-200 object-cover" />
+                <img src={img.url} alt="" width={112} height={112} loading="lazy" className="h-28 w-28 rounded-lg border border-gray-200 object-cover" />
                 {i === 0 && <span className="absolute left-1 top-1 rounded bg-gray-900 px-1.5 py-0.5 text-white">Main</span>}
               </div>
               <div className="mt-1 flex justify-between">

@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { captureServerException } from "../config/sentry.js";
 
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
@@ -32,7 +33,10 @@ export function errorHandler(err, req, res, next) {
     message = "Request body is too large";
   }
 
-  if (status === 500) console.error(err);
+  if (status === 500) {
+    console.error(err);
+    captureServerException(err);
+  }
 
   res.status(status).json({
     success: false,

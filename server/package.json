@@ -8,12 +8,15 @@
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
     "seed:shipping": "node scripts/seed-shipping-methods.js",
+    "create-admin": "node scripts/create-admin.js",
+    "backup:encrypted": "node scripts/create-backup.js",
     "lint": "eslint .",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
     "test:ci": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --ci --coverage --runInBand",
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch"
   },
   "dependencies": {
+    "@sentry/node": "^11.21.0",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.6",

@@ -17,10 +17,12 @@ import orderAdminRoutes from "./order.admin.routes.js";
 import adminCustomerRoutes from "./customer.routes.js";
 import dashboardRoutes from "./dashboard.routes.js";
 import healthRoutes from "./health.js";
+import vitalsRoutes from "./vitals.routes.js";
 
 const router = Router();
 
 router.use("/health", healthRoutes);
+router.use("/vitals", vitalsRoutes);
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);

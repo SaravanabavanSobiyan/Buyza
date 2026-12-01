@@ -11,16 +11,8 @@ import { HelmetProvider } from "react-helmet-async";
 import { installGlobalErrorHandlers } from "./utils/globalErrors";
 import { initializeErrorReporting } from "./utils/initErrorReporting";
 import { installOverflowCheck } from "./utils/devOverflowCheck";
+import { initVitals } from "./utils/vitals";
 import "./index.css";
-
-const apiOrigin = new URL(import.meta.env.VITE_API_URL || "/api", window.location.origin).origin;
-if (apiOrigin !== window.location.origin) {
-  const apiPreconnect = document.createElement("link");
-  apiPreconnect.rel = "preconnect";
-  apiPreconnect.href = apiOrigin;
-  apiPreconnect.crossOrigin = "use-credentials";
-  document.head.append(apiPreconnect);
-}
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -31,6 +23,10 @@ installOverflowCheck();
 initializeErrorReporting().catch((error) =>
   console.error("[sentry] error reporting could not be initialized:", error.message)
 );
+
+if (import.meta.env.PROD) {
+  window.addEventListener("load", () => setTimeout(() => initVitals(), 0), { once: true });
+}
 
 const AppFallback = (props) => <ErrorFallback {...props} fullScreen />;
 

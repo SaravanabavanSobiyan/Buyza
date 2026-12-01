@@ -98,9 +98,10 @@ Buy now requests set `buyNow: true` and submit exactly one item. This quotes and
 places an order for only that item without adding it to, or clearing, the
 customer's existing cart.
 
-Before running the seed script, set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD`
-of at least 12 characters in your local server environment. The seed script
-refuses to run without them and has no default admin credentials.
+The catalog seed never creates or deletes user accounts and is limited to
+development. Create the first admin separately with
+`npm run create-admin -- --email owner@example.com --name "Shop Owner"`; it
+requires a real terminal and reads the password without echoing it.
 
 ## Branching
 
@@ -137,14 +138,16 @@ Copy the example files and keep real values out of Git:
 | `CLOUDINARY_*`                                         | Server           | Production image storage credentials                             |
 | `RECAPTCHA_SECRET`                                     | Server           | Private reCAPTCHA verification key                               |
 | `GOOGLE_*`, `FACEBOOK_*`                               | Server           | Optional OAuth credentials                                       |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`                        | Server seed only | Initial admin; no default credential is provided                 |
+| `ADMIN_EMAIL`                                          | Server           | Store contact/admin address                                       |
 | `VITE_API_URL`, `VITE_SITE_URL`, `VITE_ALLOW_INDEXING` | Client           | Public API/canonical site URLs and client indexing behavior      |
 | `VITE_RECAPTCHA_SITE_KEY`                              | Client           | Public reCAPTCHA site key (not a secret)                         |
 | `VITE_SENTRY_DSN`                                      | Client           | Optional public Sentry DSN                                       |
 
-Production startup requires a MongoDB URI, strong JWT secrets, an HTTPS site URL,
-an explicit origin allowlist, and `TRUST_PROXY_HOPS`. Configure production values
-in the hosting provider's secret manager, not in `.env` files.
+Deployed startup validates the environment-specific database, distinct JWT
+secrets, HTTPS addresses and origin allowlist, email, reCAPTCHA, and Cloudinary.
+Configure production values in the hosting provider's private environment
+settings, not in `.env` files. See [environment guidance](docs/ENVIRONMENTS.md)
+and [secret rotation](docs/SECRETS.md).
 
 ## Scripts
 
@@ -156,8 +159,9 @@ in the hosting provider's secret manager, not in `.env` files.
 | Server  | `npm test`              | Run server tests                                      |
 | Server  | `npm run test:ci`       | Run serial server tests with coverage thresholds      |
 | Server  | `npm run test:watch`    | Run Jest in watch mode                                |
-| Server  | `npm run seed`          | Seed catalog and require an explicit admin credential |
-| Server  | `npm run seed:shipping` | Add or refresh shipping methods                       |
+| Server  | `npm run seed`          | Seed development catalog data only                   |
+| Server  | `npm run seed:shipping` | Add or refresh development shipping methods           |
+| Server  | `npm run create-admin`  | Create an initial admin using a hidden password prompt |
 | Client  | `npm run dev`           | Start Vite development server                         |
 | Client  | `npm run build`         | Create the production client bundle                   |
 | Client  | `npm run preview`       | Preview the production bundle locally                 |
@@ -170,6 +174,8 @@ in the hosting provider's secret manager, not in `.env` files.
 - [OpenAPI reference](docs/openapi.yaml)
 - [Admin guide](docs/ADMIN_GUIDE.md)
 - [Key rotation](docs/KEY_ROTATION.md)
+- [Environment separation](docs/ENVIRONMENTS.md)
+- [Secrets inventory and rotation](docs/SECRETS.md)
 - [Deployment and operations runbook](docs/RUNBOOK.md)
 - [Staging UAT checklist](docs/UAT_CHECKLIST.md)
 

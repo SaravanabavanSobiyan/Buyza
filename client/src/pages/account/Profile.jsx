@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { updateProfile, uploadAvatar } from "../../api/account";
 import { getErrorMessage, getFieldErrors } from "../../api/axios";
@@ -9,10 +9,9 @@ import Avatar from "../../components/Avatar";
 import FormField from "../../components/FormField";
 import Button from "../../components/Button";
 import Alert from "../../components/Alert";
+import { ImageError, prepareImageForUpload } from "../../utils/imageResize";
 
 const MAX_SIZE = 2 * 1024 * 1024;
-const TYPES = ["image/jpeg", "image/png", "image/webp"];
-
 export default function Profile() {
   const user = useSelector((s) => s.auth.user);
   const dispatch = useDispatch();
@@ -29,16 +28,29 @@ export default function Profile() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [processing, setProcessing] = useState(false);
   const [avatarError, setAvatarError] = useState("");
 
-  const handleFile = (e) => {
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  const handleFile = async (e) => {
     const chosen = e.target.files?.[0];
+    e.target.value = "";
     setAvatarError("");
     if (!chosen) return;
-    if (!TYPES.includes(chosen.type)) return setAvatarError("Only JPG, PNG or WebP images are allowed");
-    if (chosen.size > MAX_SIZE) return setAvatarError("Image must be 2 MB or smaller");
-    setFile(chosen);
-    setPreview(URL.createObjectURL(chosen));
+    setProcessing(true);
+    try {
+      const { file: ready } = await prepareImageForUpload(chosen);
+      if (ready.size > MAX_SIZE) throw new Error("Image must be 2 MB or smaller after resizing");
+      setFile(ready);
+      setPreview(URL.createObjectURL(ready));
+    } catch (err) {
+      setAvatarError(err instanceof ImageError ? err.message : err?.message || "Image processing failed");
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const handleUpload = async () => {
@@ -83,13 +95,13 @@ export default function Profile() {
       <div className="mt-4 flex items-center gap-4">
         <Avatar user={user} src={preview} size={72} />
         <div className="space-y-2">
-          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} className="block text-sm" />
+          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} disabled={processing || uploading} className="block text-sm" />
           {file && (
-            <Button type="button" onClick={handleUpload} loading={uploading}>
+            <Button type="button" onClick={handleUpload} loading={uploading} disabled={processing}>
               Upload photo
             </Button>
           )}
-          <p className="text-xs text-gray-500">JPG, PNG or WebP, up to 2 MB.</p>
+          <p className="text-xs text-gray-500">{processing ? "Preparing photo…" : "JPG, PNG or WebP, up to 2 MB after resizing."}</p>
         </div>
       </div>
       <div className="mt-3">

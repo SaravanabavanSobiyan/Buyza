@@ -14,7 +14,13 @@ applySecurity(app);
 app.use("/api", apiLimiter);
 app.use(cookieParser());
 app.use(protectCookieMutations);
-if (env.nodeEnv !== "test") app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
+if (env.nodeEnv !== "test") {
+  app.use(
+    morgan(env.nodeEnv === "production" ? "combined" : "dev", {
+      skip: (req) => req.path === "/api/vitals",
+    }),
+  );
+}
 
 app.use("/health", healthRoutes);
 app.use(seoRoutes);

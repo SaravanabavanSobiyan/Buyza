@@ -7,7 +7,7 @@ export default {
   setupFiles: ["<rootDir>/tests/setupEnv.js"],
   testTimeout: 60_000,
   coverageProvider: "v8",
-  collectCoverageFrom: ["src/**/*.js", "!src/server.js", "!src/jobs/**", "!src/**/*.snippet.js"],
+  collectCoverageFrom: ["src/**/*.js", "!src/server.js", "!src/config/bootstrap.js", "!src/jobs/**", "!src/**/*.snippet.js"],
   coverageReporters: ["text-summary", "lcov"],
   coverageThreshold: { global: { statements: 70, branches: 70, functions: 60, lines: 70 } },
 };

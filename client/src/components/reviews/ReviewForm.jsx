@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import StarInput from "./StarInput";
+import { ImageError, prepareImageForUpload } from "../../utils/imageResize";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 const MAX_PHOTOS = 3;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export default function ReviewForm({ initial = null, submitting = false, onSubmit, onCancel }) {
   const [rating, setRating] = useState(initial?.rating || 0);
@@ -12,6 +14,7 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
   const [added, setAdded] = useState([]);
   const [errors, setErrors] = useState({});
   const [photoError, setPhotoError] = useState("");
+  const [processing, setProcessing] = useState(false);
   const inputRef = useRef(null);
 
   const addedRef = useRef(added);
@@ -29,7 +32,7 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
     setAdded((current) => current.filter((_, i) => i !== index));
   };
 
-  const pickFiles = (event) => {
+  const pickFiles = async (event) => {
     const files = [...event.target.files];
     event.target.value = "";
 
@@ -38,17 +41,27 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
     const accepted = [];
 
     if (files.length > room) issues.push(`You can upload up to ${MAX_PHOTOS} photos.`);
-    for (const file of files) {
-      if (accepted.length >= room) break;
-      if (!ACCEPT.includes(file.type)) {
-        issues.push(`${file.name} is not a JPG, PNG or WebP image.`);
-        continue;
+    setProcessing(true);
+    try {
+      for (const file of files) {
+        if (accepted.length >= room) break;
+        if (!ACCEPT.includes(file.type)) {
+          issues.push(`${file.name} is not a JPG, PNG or WebP image. iPhone HEIC photos must be converted first.`);
+          continue;
+        }
+        try {
+          const { file: ready } = await prepareImageForUpload(file);
+          if (ready.size > MAX_PHOTO_BYTES) {
+            issues.push(`${file.name} must be under 5 MB after resizing.`);
+            continue;
+          }
+          accepted.push({ file: ready, preview: URL.createObjectURL(ready) });
+        } catch (error) {
+          issues.push(error instanceof ImageError ? error.message : `${file.name} could not be prepared.`);
+        }
       }
-      if (file.size > 5 * 1024 * 1024) {
-        issues.push(`${file.name} must be under 5 MB.`);
-        continue;
-      }
-      accepted.push({ file, preview: URL.createObjectURL(file) });
+    } finally {
+      setProcessing(false);
     }
 
     if (issues.length) setPhotoError(issues.join(" "));
@@ -121,7 +134,7 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
         <div className="flex flex-wrap gap-2">
           {kept.map((p) => (
             <div key={p.publicId} className="relative">
-              <img src={p.url} alt="Your photo" className="h-20 w-20 rounded object-cover" />
+              <img src={p.url} alt="Your photo" width={80} height={80} loading="lazy" className="h-20 w-20 rounded object-cover" />
               <button type="button" onClick={() => removeKept(p.publicId)} aria-label="Remove photo" className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-gray-800 text-sm text-white">
                 &times;
               </button>
@@ -129,7 +142,7 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
           ))}
           {added.map((a, i) => (
             <div key={a.preview} className="relative">
-              <img src={a.preview} alt="New photo preview" className="h-20 w-20 rounded object-cover" />
+              <img src={a.preview} alt="New photo preview" width={80} height={80} loading="lazy" className="h-20 w-20 rounded object-cover" />
               <button type="button" onClick={() => removeAdded(i)} aria-label="Remove photo" className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-gray-800 text-sm text-white">
                 &times;
               </button>
@@ -139,7 +152,7 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              disabled={submitting}
+              disabled={submitting || processing}
               className="flex h-20 w-20 items-center justify-center rounded border-2 border-dashed text-2xl text-gray-400 hover:border-indigo-400 hover:text-indigo-500"
               aria-label="Add photos"
             >
@@ -147,16 +160,16 @@ export default function ReviewForm({ initial = null, submitting = false, onSubmi
             </button>
           )}
         </div>
-        <input ref={inputRef} type="file" accept={ACCEPT.join(",")} multiple hidden onChange={pickFiles} />
+        <input ref={inputRef} type="file" accept={ACCEPT.join(",")} multiple hidden disabled={submitting || processing} onChange={pickFiles} />
         {photoError && <p className="mt-1 text-xs text-red-600">{photoError}</p>}
       </div>
 
       <div className="flex justify-end gap-3">
-        <button type="button" onClick={onCancel} disabled={submitting} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">
+        <button type="button" onClick={onCancel} disabled={submitting || processing} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">
           Cancel
         </button>
-        <button type="submit" disabled={submitting} className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
-          {submitting ? "Saving..." : initial ? "Save changes" : "Submit review"}
+        <button type="submit" disabled={submitting || processing} className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+          {processing ? "Preparing photos…" : submitting ? "Saving..." : initial ? "Save changes" : "Submit review"}
         </button>
       </div>
     </form>

@@ -1,33 +1,32 @@
-import mongoose from "mongoose";
-import { connectDB } from "../src/config/db.js";
-import User from "../src/models/User.js";
-import Category from "../src/models/Category.js";
-import Brand from "../src/models/Brand.js";
-import Product from "../src/models/Product.js";
-import { password as passwordSchema } from "../src/validators/auth.validators.js";
-import { seedShippingMethods } from "./shipping-methods.js";
+import dotenv from "dotenv";
 
-// Prices are in minor units (x100): 1290000 = LKR 12,900.00
-async function seed() {
-  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "";
-  if (!adminEmail || adminPassword.length < 12 || !passwordSchema.safeParse(adminPassword).success) {
-    throw new Error("Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 12 characters before seeding.");
-  }
+if (process.env.NODE_ENV === "production") throw new Error("Seed scripts must never run in production.");
+if (process.env.APP_ENV === "staging" || process.env.APP_ENV === "production") {
+  throw new Error("Seed scripts must only run in development.");
+}
+
+dotenv.config();
+if (process.env.NODE_ENV === "production") throw new Error("Seed scripts must never run in production.");
+if (process.env.APP_ENV === "staging" || process.env.APP_ENV === "production") {
+  throw new Error("Seed scripts must only run in development.");
+}
+
+const seed = async () => {
+  const [{ default: mongoose }, { connectDB }, { default: Category }, { default: Brand }, { default: Product }, { seedShippingMethods }] =
+    await Promise.all([
+      import("mongoose"),
+      import("../src/config/db.js"),
+      import("../src/models/Category.js"),
+      import("../src/models/Brand.js"),
+      import("../src/models/Product.js"),
+      import("./shipping-methods.js"),
+    ]);
 
   await connectDB();
 
-  // Resets catalog data. Your registered users are kept (only the admin is recreated).
+  // Prices are in minor units (x100): 1290000 = LKR 12,900.00
+  // Resets catalog data only; user accounts are never modified.
   await Promise.all([Category.deleteMany({}), Brand.deleteMany({}), Product.deleteMany({})]);
-
-  await User.deleteOne({ email: adminEmail });
-  await User.create({
-    name: "Admin",
-    email: adminEmail,
-    password: adminPassword,
-    role: "admin",
-    isVerified: true,
-  });
 
   const [electronics, fashion, home] = await Category.create([
     { name: "Electronics", sortOrder: 1 },
@@ -63,12 +62,11 @@ async function seed() {
   ]);
 
   await seedShippingMethods();
-
-  console.log("Seed complete. Admin:", adminEmail);
   await mongoose.disconnect();
-}
+  console.log("Seed complete.");
+};
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
+seed().catch((error) => {
+  console.error("Seed failed:", error.message);
+  process.exitCode = 1;
 });
