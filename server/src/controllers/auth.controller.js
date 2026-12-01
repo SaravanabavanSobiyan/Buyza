@@ -9,6 +9,7 @@ import { OAUTH_STATE_COOKIE, REFRESH_COOKIE, clearOAuthStateCookie, clearRefresh
 import { issueSession } from "../services/auth.service.js";
 import { sendWelcomeEmail, sendPasswordResetEmail } from "../services/email.service.js";
 import { getAuthorizationUrl, getOAuthProfile } from "../services/oauth.service.js";
+import { verifyPassword, needsRehash } from "../utils/passwords.js";
 
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
@@ -28,8 +29,8 @@ export const login = asyncHandler(async (req, res) => {
   const { email, password, rememberMe } = req.body;
 
   const user = await User.findOne({ email }).select("+password");
-  const valid = user && (await user.comparePassword(password));
-  if (!valid) throw new ApiError(401, "Invalid email or password"); // same message for both cases
+  const valid = await verifyPassword(password, user?.password);
+  if (!user || !valid) throw new ApiError(401, "Invalid email or password"); // same message for both cases
   if (user.isBlocked) {
     throw new ApiError(
       403,
@@ -39,6 +40,10 @@ export const login = asyncHandler(async (req, res) => {
     );
   }
 
+  if (needsRehash(user.password)) {
+    user.password = password;
+    await user.save();
+  }
   const accessToken = await issueSession(res, user, rememberMe);
   res.json({ success: true, data: { user: toSafeUser(user), accessToken } });
 });
@@ -101,7 +106,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
       { _id: user._id },
       {
         resetPasswordToken: sha256(token), // only the hash is stored
-        resetPasswordExpires: new Date(Date.now() + 15 * 60 * 1000),
+        resetPasswordExpires: new Date(Date.now() + 30 * 60 * 1000),
       }
     );
     const link = `${env.clientUrl}/reset-password/${token}`;

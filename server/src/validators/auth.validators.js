@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "../utils/passwords.js";
 
 const requiredString = (message) => z.string({ message });
 
@@ -20,7 +21,7 @@ export const registerSchema = z
   .object({
     name: requiredString("Name is required").trim().min(2, "Name must be at least 2 characters").max(60),
     email,
-    password,
+    password: passwordSchema,
     confirmPassword: requiredString("Confirm password is required"),
   })
   .strict()
@@ -28,12 +29,13 @@ export const registerSchema = z
 
 export const loginSchema = z.object({
   email,
-  password: requiredString("Enter your password").min(1, "Enter your password"),
+  password: requiredString("Enter your password").min(1, "Enter your password").max(200),
   rememberMe: z.boolean().optional(),
-});
+}).strict();
 
-export const forgotPasswordSchema = z.object({ email });
+export const forgotPasswordSchema = z.object({ email }).strict();
 
 export const resetPasswordSchema = z
-  .object({ password, confirmPassword: requiredString("Confirm password is required") })
+  .object({ password: passwordSchema, confirmPassword: requiredString("Confirm password is required") })
+  .strict()
   .superRefine(matchPasswords());

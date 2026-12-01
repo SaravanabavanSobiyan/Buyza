@@ -12,4 +12,6 @@ process.env.STORE_NAME = "Test Store";
 process.env.SMTP_HOST = "";
 process.env.DISABLE_CONTACT_LIMIT = "true";
 process.env.DISABLE_RATE_LIMITS = "true";
+process.env.BCRYPT_ROUNDS = "4";
+process.env.COOKIE_SAMESITE = "lax";
 process.env.MONGOMS_VERSION = "7.0.14";

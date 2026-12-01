@@ -19,15 +19,19 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: SITE_URL
-        value: https://client-bay-tau-10.vercel.app
+        value: https://buyza-pi.vercel.app
       - key: CLIENT_URL
-        value: https://client-bay-tau-10.vercel.app
+        value: https://buyza-pi.vercel.app
       - key: ALLOWED_ORIGINS
-        value: https://client-bay-tau-10.vercel.app
+        value: https://buyza-pi.vercel.app
       - key: API_URL
-        value: https://client-bay-tau-10.vercel.app/api
+        value: https://buyza-api.onrender.com/api
       - key: TRUST_PROXY_HOPS
         value: "1"
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: COOKIE_SAMESITE
+        value: "lax"
       - key: ENABLE_HSTS
         value: "false"
       - key: ALLOW_INDEXING

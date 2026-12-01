@@ -4,8 +4,10 @@ import { env } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import { startEmailWorker, stopEmailWorker } from "./jobs/emailWorker.js";
 import { assertSeoConfig } from "./config/site.js";
+import { assertSecurityConfig } from "./config/security.js";
 
 async function start() {
+  assertSecurityConfig();
   assertSeoConfig();
   await connectDB();
   startEmailWorker();

@@ -38,6 +38,7 @@ export function errorHandler(err, req, res, next) {
     success: false,
     message: status === 500 && env.isProd ? "Something went wrong" : message,
     details: err.details,
+    requestId: req.id,
     ...(typeof err.code === "string" && { code: err.code }),
     ...(env.nodeEnv === "development" && status === 500 && { stack: err.stack }),
   });

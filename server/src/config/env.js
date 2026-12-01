@@ -11,6 +11,10 @@ const environmentSchema = z
     CLIENT_URL: z.string().url().default("http://localhost:5173"),
     ALLOWED_ORIGINS: z.string().optional(),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).optional(),
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).optional(),
+    BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).optional(),
+    COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
+    COOKIE_DOMAIN: z.string().optional(),
     ENABLE_HSTS: z.enum(["true", "false"]).default("false"),
     API_URL: z.string().url().default("http://localhost:5000/api"),
     SITE_URL: z.string().url().optional(),
@@ -45,7 +49,7 @@ const environmentSchema = z
       if (!config.ALLOWED_ORIGINS?.trim()) {
         ctx.addIssue({ code: "custom", path: ["ALLOWED_ORIGINS"], message: "is required in production" });
       }
-      if (config.TRUST_PROXY_HOPS === undefined) {
+      if (config.TRUST_PROXY === undefined && config.TRUST_PROXY_HOPS === undefined) {
         ctx.addIssue({ code: "custom", path: ["TRUST_PROXY_HOPS"], message: "must be set for the selected host" });
       }
       if (config.ENABLE_HSTS === "true" && (!config.SITE_URL || !config.SITE_URL.startsWith("https://"))) {
@@ -90,7 +94,7 @@ export function parseEnvironment(source) {
     mongoUri: config.MONGO_URI,
     clientUrl: config.CLIENT_URL,
     allowedOrigins,
-    trustProxyHops: config.TRUST_PROXY_HOPS ?? 0,
+    trustProxyHops: config.TRUST_PROXY ?? config.TRUST_PROXY_HOPS ?? (config.NODE_ENV === "production" ? 1 : 0),
     enableHsts: config.ENABLE_HSTS === "true",
     apiUrl: config.API_URL,
     siteUrl: config.SITE_URL,

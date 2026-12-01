@@ -30,8 +30,11 @@ until HTTPS and the live domain are verified.
 
 1. Create the Render service from the repository's root `render.yaml`. The
    blueprint deploys `server` with `npm ci` and `npm start`, creates distinct
-   JWT secrets, and asks for the existing Atlas `MONGO_URI`. Do not paste
-   credentials into source control or chat.
+   JWT secrets, and asks for the existing Atlas `MONGO_URI`. The current
+   storefront origin is `https://buyza-pi.vercel.app`; verify that value is
+   present in `SITE_URL`, `CLIENT_URL`, and `ALLOWED_ORIGINS`. `API_URL` should
+   be the Render service URL ending in `/api`. Do not paste credentials into
+   source control or chat.
 2. Set `BUYZA_API_ORIGIN` in the Vercel project's server-side environment
    variables to the Render service origin (for example,
    `https://buyza-api.onrender.com`), with no path or trailing slash. The

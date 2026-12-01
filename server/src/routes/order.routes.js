@@ -1,9 +1,8 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import { protect } from "../middleware/auth.js";
 import { optionalAuth } from "../middleware/optionalAuth.js";
 import { validate } from "../middleware/validate.js";
-import { skipRateLimitsInTests } from "../middleware/rateLimiter.js";
+import { makeLimiter } from "../middleware/rateLimiters.js";
 import * as orders from "../controllers/order.controller.js";
 import {
   cancelOrderSchema,
@@ -11,12 +10,12 @@ import {
 } from "../validators/order.validators.js";
 
 const router = Router();
-const placeOrderLimiter = rateLimit({
+const placeOrderLimiter = makeLimiter({
+  name: "place-order",
   windowMs: 60 * 1000,
   limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: skipRateLimitsInTests,
 });
 
 router.post(

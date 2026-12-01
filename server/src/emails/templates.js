@@ -88,7 +88,7 @@ export const templates = {
       'Reset your password',
       'Reset your password',
       paragraph(`Hi ${e(d.name)},`) +
-        paragraph('Reset your password using the link below. It is valid for 15 minutes.') +
+        paragraph('Reset your password using the link below. It is valid for 30 minutes.') +
         paragraph(button(d.link, 'Reset password')) +
         paragraph("If you didn't ask for this, you can ignore this email."),
       'Your password reset link is ready'
