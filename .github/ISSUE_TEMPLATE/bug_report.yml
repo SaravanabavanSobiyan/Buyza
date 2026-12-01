@@ -1,0 +1,88 @@
+name: UAT bug report
+description: Report a reproducible staging acceptance-test issue.
+title: "[UAT bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report staging defects only. Do not include passwords, tokens, customer data, or unredacted logs.
+        Set severity and area labels with `node scripts/uat/setup-github.mjs` before using this form.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: Choose the highest impact observed.
+      options:
+        - P0 - Launch blocker
+        - P1 - Serious core workflow failure
+        - P2 - Minor issue with a workaround
+        - P3 - Cosmetic or low impact
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - checkout
+        - admin
+        - auth
+        - emails
+        - ui
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Staging URL and commit/build
+      description: Include the staging URL and deployed commit or build identifier.
+      placeholder: "https://... | commit SHA"
+    validations:
+      required: true
+  - type: textarea
+    id: role
+    attributes:
+      label: Test role and account
+      description: Use a test role and a non-sensitive account reference, not its password.
+      placeholder: "Customer A / test mailbox alias"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: browser_device
+    attributes:
+      label: Browser and device
+      placeholder: "Safari 18 / iPhone 15"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot, recording, or sanitized logs
+      description: Attach or link evidence. Remove personal data and secrets first.
+      render: text
+    validations:
+      required: false

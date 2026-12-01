@@ -1,0 +1,44 @@
+name: Apply UAT severity and area labels
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    if: contains(github.event.issue.body, '### Severity') && contains(github.event.issue.body, '### Area')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || "";
+            const answer = (heading) => {
+              const match = body.match(new RegExp(`^### ${heading}\\s*\\n([\\s\\S]*?)(?=\\n### |$)`, "m"));
+              return match?.[1]?.trim().split(/\r?\n/)[0]?.trim() || "";
+            };
+            const severityMatch = answer("Severity").match(/^(P[0-3])\b/);
+            const areaValue = answer("Area").toLowerCase();
+            const areas = new Set(["checkout", "admin", "auth", "emails", "ui"]);
+            if (!severityMatch || !areas.has(areaValue)) {
+              core.warning("No valid UAT severity/area selection was found; no labels were changed.");
+              return;
+            }
+
+            const labels = context.payload.issue.labels.map((label) => label.name);
+            const managedAreaLabels = new Set([...areas].map((area) => `area: ${area}`));
+            for (const label of labels.filter((value) => /^P[0-3]$/.test(value) || managedAreaLabels.has(value))) {
+              await github.rest.issues.removeLabel({
+                ...context.repo,
+                issue_number: context.issue.number,
+                name: label,
+              });
+            }
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.issue.number,
+              labels: [severityMatch[1], `area: ${areaValue}`],
+            });

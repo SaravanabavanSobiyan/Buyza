@@ -7,6 +7,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
+    "seed:uat": "node scripts/seed-uat.js",
     "seed:shipping": "node scripts/seed-shipping-methods.js",
     "create-admin": "node scripts/create-admin.js",
     "backup:encrypted": "node scripts/create-backup.js",
